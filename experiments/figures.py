@@ -53,7 +53,7 @@ ROWS = (
     "no stock constraint (TO reference)",
 )
 
-WALL_TEXT = 7.4  # in pt: as large as in the scheme of the method, with both figures at the same width
+WALL_TEXT = 8.5  # in pt, for the headings and labels of the figure of the walls
 
 
 def plot_training() -> None:
