@@ -1,4 +1,4 @@
-"""Topology optimisation of the infill of a frame with the SIMP method.
+"""Topology optimisation of the infill of a frame with the SIMP method (Bendsøe and Sigmund, 2003).
 
 The infill is a continuum of rectangular plane-stress elements; the frame around it consists of beams. Section, joints,
 supports and loads are those of :mod:`halftimber.structure`. For a given amount of material, the method maximises the

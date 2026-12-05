@@ -1,8 +1,8 @@
 """Structural analysis of a braced frame, and the limits it has to meet.
 
-The wall is a 2D frame of Euler-Bernoulli beams, solved by linear static analysis in OpenSeesPy. Braces follow
-their polylines. All timber joints are rotational springs: both ends of every brace, and the posts where they meet
-the top beam and the sill, which run through the corners. The sill is pinned at both ends.
+The wall is a 2D frame of Euler-Bernoulli beams, solved by linear static analysis in OpenSeesPy (Zhu et al., 2018).
+Braces follow their polylines. All timber joints are rotational springs: both ends of every brace, and the posts where
+they meet the top beam and the sill, which run through the corners. The sill is pinned at both ends.
 
 Gravity acts on the top beam and wind on both posts. The wall is analysed for wind from the left and from the
 right, and the worse of the two counts.

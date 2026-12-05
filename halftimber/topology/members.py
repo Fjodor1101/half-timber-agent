@@ -138,7 +138,7 @@ class MemberNetwork:
 
 
 def extract_members(density: np.ndarray, layout: Layout) -> MemberNetwork:
-    """Convert the densities of an optimised infill into members."""
+    """Convert the densities of an optimised infill into members, along its skeleton (Zhang and Suen, 1984)."""
     solid = density >= SOLID_DENSITY
     islands = label(solid, connectivity=2)
     solid &= np.bincount(islands.ravel())[islands] >= MIN_ISLAND

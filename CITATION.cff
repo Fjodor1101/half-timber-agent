@@ -20,3 +20,66 @@ preferred-citation:
       given-names: Fjodor
     - family-names: Mirra
       given-names: Gabriele
+references:
+  - type: article
+    title: "AdTree: Accurate, detailed, and automatic modelling of laser-scanned trees"
+    authors:
+      - family-names: Du
+        given-names: Shenglan
+      - family-names: Lindenbergh
+        given-names: Roderik
+      - family-names: Ledoux
+        given-names: Hugo
+      - family-names: Stoter
+        given-names: Jantien
+      - family-names: Nan
+        given-names: Liangliang
+    journal: Remote Sensing
+    volume: 11
+    issue: 18
+    start: 2074
+    year: 2019
+    doi: 10.3390/rs11182074
+  - type: article
+    title: "Curvature of logs—Development of and comparison between different calculation approaches"
+    authors:
+      - family-names: Gorges
+        given-names: Jonas
+      - family-names: Huber
+        given-names: Martin
+      - family-names: Sauter
+        given-names: Udo Hans
+      - family-names: Dormann
+        given-names: Carsten F.
+    journal: Forests
+    volume: 12
+    issue: 7
+    start: 857
+    year: 2021
+    doi: 10.3390/f12070857
+  - type: article
+    title: "OpenSeesPy: Python library for the OpenSees finite element framework"
+    authors:
+      - family-names: Zhu
+        given-names: Minjie
+      - family-names: McKenna
+        given-names: Frank
+      - family-names: Scott
+        given-names: Michael H.
+    journal: SoftwareX
+    volume: 7
+    start: 6
+    end: 11
+    year: 2018
+    doi: 10.1016/j.softx.2017.10.009
+  - type: book
+    title: "Topology optimization: Theory, methods, and applications"
+    authors:
+      - family-names: Bendsøe
+        given-names: Martin P.
+      - family-names: Sigmund
+        given-names: Ole
+    publisher:
+      name: Springer
+    year: 2003
+    doi: 10.1007/978-3-662-05086-6

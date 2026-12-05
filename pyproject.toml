@@ -25,6 +25,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest", "ruff"]
+scan = ["laspy[lazrs]>=2.5", "networkx>=3.2", "plyfile>=1.0"]
 
 [tool.setuptools.packages.find]
 include = ["halftimber*"]

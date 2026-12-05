@@ -9,3 +9,9 @@ shapely==2.1.2
 stable-baselines3==2.8.0
 tensorboard==2.20.0
 torch==2.12.0
+
+# Extraction of branches from LiDAR scans (optional)
+laspy==2.7.0
+lazrs==0.8.1
+networkx==3.6.1
+plyfile==1.1.3
