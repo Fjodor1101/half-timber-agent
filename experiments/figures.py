@@ -53,6 +53,8 @@ ROWS = (
     "no stock constraint (TO reference)",
 )
 
+WALL_TEXT = 7.4  # in pt: as large as in the scheme of the method, with both figures at the same width
+
 
 def plot_training() -> None:
     """Pass rate and timber on the monitoring set during training."""
@@ -124,7 +126,7 @@ def plot_walls() -> None:
     figure = plt.figure(figsize=(width, height))
 
     def text(x: float, y: float, string: str, **style) -> None:
-        figure.text(x / width, 1 - y / height, string, va="top", fontsize=7, **style)
+        figure.text(x / width, 1 - y / height, string, va="top", fontsize=WALL_TEXT, **style)
 
     def line(y: float) -> None:
         figure.add_artist(plt.Line2D([0, 1], [1 - y / height] * 2, color="black", linewidth=0.5))
@@ -161,7 +163,7 @@ def plot_walls() -> None:
         timber = sum(member.length for member in members)
         labels.append(f"{len(members)} members, {timber / 1000:.1f} m")
         for axis, label in zip(column, labels):
-            axis.set_xlabel(label, fontsize=6.5)
+            axis.set_xlabel(label, fontsize=WALL_TEXT)
     save(figure, "walls")
     # Programs that open the SVG know Arial Narrow by its own name, not as a condensed Arial
     svg = FIGURES / "walls.svg"
