@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: If you use this software, please cite the paper below.
+title: Reinforcement learning agent for designing half-timber frames
+type: software
+authors:
+  - family-names: Serov
+    given-names: Fjodor
+    affiliation: Delft University of Technology
+  - family-names: Mirra
+    given-names: Gabriele
+    affiliation: Delft University of Technology
+    orcid: https://orcid.org/0000-0001-8162-2343
+preferred-citation:
+  type: generic
+  title: >-
+    A Reinforcement Learning Agent for Designing Half-Timber Frames
+    from Irregular Timber Components
+  authors:
+    - family-names: Serov
+      given-names: Fjodor
+    - family-names: Mirra
+      given-names: Gabriele
