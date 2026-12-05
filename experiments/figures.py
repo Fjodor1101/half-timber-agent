@@ -1,14 +1,24 @@
 """Draw the figures of the paper. Writes them to figures/, as SVG and PNG."""
 
+import math
+
 import matplotlib as mpl
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
+from matplotlib.font_manager import FontProperties
+from matplotlib.patches import PathPatch
+from matplotlib.textpath import TextPath
+from matplotlib.transforms import Affine2D
 from shapely import LineString
 
 from common import FIGURES, RESULTS, all_layouts, load_agent, read_results, read_stock
-from halftimber.design import design_wall, remove_redundant_braces
+from halftimber.config import BRACE_SECTION, FRAME_SECTION
+from halftimber.design import design_wall
 from halftimber.drawing import draw_wall
-from paper_results import limit_ratios, load_results
+from halftimber.layout import Layout
+from halftimber.topology import TopologyOptimiser
+from paper_results import limit_ratios, load_results, load_topology_reference
 
 MUTED = "#52514e"
 STYLE = {
@@ -29,13 +39,19 @@ STYLE = {
     "svg.fonttype": "none",
 }
 
-# The walls in the comparison: for every layout, a stock without long branches and one with four
+# The walls in the comparison: for four layouts, a stock with no and one with four long branches (chord > 2.5 m). Each
+# wall is among those whose timber is closest to the median for its layout and number of long branches.
 WALLS = {
-    "3x3_w0": ("stock_k0_07", "stock_k4_00"),
-    "4.5x3_w0": ("stock_k0_08", "stock_k4_00"),
-    "6x3_w0": ("stock_k0_49", "stock_k4_26"),
-    "6x3_w2_00": ("stock_k0_31", "stock_k4_13"),
+    "3x3_w0": ("stock_k0_13", "stock_k4_00"),
+    "4.5x3_w0": ("stock_k0_01", "stock_k4_00"),
+    "6x3_w0": ("stock_k0_04", "stock_k4_16"),
+    "6x3_w2_00": ("stock_k0_11", "stock_k4_05"),
 }
+ROWS = (
+    "stock without long branches (policy)",
+    "stock with four long branches (policy)",
+    "no stock constraint (TO reference)",
+)
 
 
 def plot_training() -> None:
@@ -90,27 +106,103 @@ def plot_construction() -> None:
     save(figure, "construction")
 
 
+@mpl.rc_context({"font.family": ["Arial", "DejaVu Sans"], "font.stretch": "condensed"})  # Arial Narrow
 def plot_walls() -> None:
-    """Walls designed by the agent, next to the references from topology optimisation."""
+    """Walls designed by the agent, next to the reference from topology optimisation (TO), all at one scale.
+
+    One column per layout, one row per kind of wall. The agent's walls are shown as designed, without removing redundant
+    braces, and their braces are numbered in the order of placement.
+    """
+    topology = read_results("topology")
+    reference = load_topology_reference()
     layouts = [all_layouts()[name] for name in WALLS]
-    widths = [layout.width + 1200 for layout in layouts]
-    figure, axes = plt.subplots(3, 4, figsize=(7.2, 4.4), width_ratios=widths, layout="constrained")
-    for letter, layout, stocks, column in zip("abcd", layouts, WALLS.values(), axes.T):
+    spans = [layout.width + 1200 for layout in layouts]  # every wall with its loads, as in draw_wall
+    width, header, heading, caption, gap = 7.2, 0.24, 0.17, 0.25, 0.05  # in inches
+    scale = width / sum(spans)  # inches per mm, the same for all walls
+    wall_height = (layouts[0].height + 850) * scale
+    height = header + len(ROWS) * (heading + wall_height + caption + gap)
+    figure = plt.figure(figsize=(width, height))
+
+    def text(x: float, y: float, string: str, **style) -> None:
+        figure.text(x / width, 1 - y / height, string, va="top", fontsize=7, **style)
+
+    def line(y: float) -> None:
+        figure.add_artist(plt.Line2D([0, 1], [1 - y / height] * 2, color="black", linewidth=0.5))
+
+    lefts = np.cumsum([0, *spans[:-1]]) * scale
+    tops = [header + row * (heading + wall_height + caption + gap) for row in range(len(ROWS))]
+    for top, title in zip(tops, ROWS):
+        line(top)
+        text(0.02, top + 0.06, title)
+    axes = []
+    for letter, layout, left, span in zip("abcd", layouts, lefts, spans):
         windows = "two windows" if layout.windows else "no window"
-        title = f"{letter}  {layout.width / 1000:g} × {layout.height / 1000:g} m, {windows}"
-        column[0].set_title(title, fontsize=7, fontweight="bold")
+        frame_edge = left + (600 - FRAME_SECTION.depth / 2) * scale
+        text(frame_edge, 0.06, letter, fontweight="bold")
+        text(frame_edge + 0.13, 0.06, f"{layout.width / 1000:g} × {layout.height / 1000:g} m, {windows}")
+        bottoms = [top + heading + wall_height for top in tops]
+        size = (span * scale / width, wall_height / height)
+        axes.append([figure.add_axes((left / width, 1 - bottom / height, *size)) for bottom in bottoms])
+
+    for layout, stocks, column in zip(layouts, WALLS.values(), axes):
+        labels = []
         for axis, stock in zip(column, stocks):
-            design = remove_redundant_braces(design_wall(load_agent(), layout, read_stock(stock)))
-            draw_wall(axis, layout, design.braces, design.removed)
-            axis.set_xlabel(f"{len(design.braces)} braces, {design.timber / 1000:.1f} m", fontsize=6.5)
-        references = [row for row in read_results("topology") if row["layout"] == layout.name and row["passes"]]
-        members = min(references, key=lambda row: row["timber"])["members"]
-        timber = sum(LineString(member).length for member in members)
-        draw_wall(column[2], layout, [LineString(member) for member in members])
-        column[2].set_xlabel(f"{len(members)} members, {timber / 1000:.1f} m", fontsize=6.5)
-    for axis, label in zip(axes[:, 0], ("1  No long branch", "2  Four long branches", "3  Topology optimisation")):
-        axis.set_ylabel(label, fontsize=6.5)
+            design = design_wall(load_agent(), layout, read_stock(stock))
+            draw_wall(axis, layout, design.braces)
+            number_braces(axis, design.braces)
+            ratio = design.timber / reference[layout.name]
+            labels.append(f"{len(design.braces)} braces, {design.timber / 1000:.1f} m, {ratio:.2f}× TO")
+        references = [result for result in topology if result["layout"] == layout.name and result["passes"]]
+        best = min(references, key=lambda result: result["timber"])
+        members = [LineString(member) for member in best["members"]]
+        brace_length = best["material"] * 2 * (layout.width + layout.height)  # as in topology_reference.py
+        draw_continuum(column[2], layout, TopologyOptimiser(layout).optimise(brace_length))
+        draw_wall(column[2], layout, members)
+        timber = sum(member.length for member in members)
+        labels.append(f"{len(members)} members, {timber / 1000:.1f} m")
+        for axis, label in zip(column, labels):
+            axis.set_xlabel(label, fontsize=6.5)
     save(figure, "walls")
+    # Programs that open the SVG know Arial Narrow by its own name, not as a condensed Arial
+    svg = FIGURES / "walls.svg"
+    svg.write_text(svg.read_text(encoding="utf-8").replace("'Arial', ", "'Arial Narrow', 'Arial', "), encoding="utf-8")
+
+
+def number_braces(axis: plt.Axes, braces: list[LineString]) -> None:
+    """Write the number of every brace inside it, in the order of placement and away from other braces and numbers."""
+    height = 0.75 * BRACE_SECTION.depth  # of the digits, in mm
+    font = FontProperties()  # that of the figure
+    marks = []
+    for number, brace in enumerate(braces, start=1):
+        others = [other for other in braces if other is not brace]
+
+        def room(fraction: float) -> tuple[float, float]:
+            point = brace.interpolate(fraction, normalized=True)
+            clearances = [point.distance(mark) / 2 for mark in marks] + [point.distance(other) for other in others]
+            return min([*clearances, 1.5 * BRACE_SECTION.depth]), -abs(fraction - 0.5)  # if free, near the middle
+
+        fraction = max(np.linspace(0.15, 0.85, 29), key=room)
+        mark = brace.interpolate(fraction, normalized=True)
+        marks.append(mark)
+
+        # The digits follow the brace, and read from left to right or, on steep braces, from bottom to top
+        distance = fraction * brace.length
+        before, after = brace.interpolate(distance - 80), brace.interpolate(distance + 80)
+        angle = math.atan2(after.y - before.y, after.x - before.x)
+        angle = (angle + math.radians(75)) % math.pi - math.radians(75)  # from -75 to 105 degrees
+        digits = TextPath((0, 0), str(number), size=1, prop=font)
+        box = digits.get_extents()
+        place = Affine2D().translate(-(box.x0 + box.x1) / 2, -(box.y0 + box.y1) / 2).scale(height / box.height)
+        place.rotate(angle).translate(mark.x, mark.y)
+        axis.add_patch(PathPatch(place.transform_path(digits), facecolor="black", linewidth=0, zorder=6))
+
+
+def draw_continuum(axis: plt.Axes, layout: Layout, density: np.ndarray) -> None:
+    """The infill optimised by TO, as a translucent grey over the members (below the frame): the darker, the denser."""
+    shade = np.zeros((*density.shape, 4))
+    shade[..., 3] = 0.3 * density
+    extent = (0, layout.width, 0, layout.height)
+    axis.imshow(shade, extent=extent, origin="lower", interpolation="none", zorder=3.5)
 
 
 def save(figure: plt.Figure, name: str) -> None:

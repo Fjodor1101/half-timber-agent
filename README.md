@@ -6,7 +6,7 @@ This repository accompanies the paper *A Reinforcement Learning Agent for Design
 
 ![Walls designed by the agent for four layouts and two stocks, with references from topology optimisation](figures/walls.png)
 
-*Walls designed by the agent for four layouts (a–d), from a stock without long branches (1) and from one with four (2), and references from topology optimisation without stock constraints (3). Braces longer than 2.5 m are grey. Dashed braces turned out to be redundant and were removed.*
+*Walls designed by the agent for four layouts (a–d), from a stock without long branches and from one with four, and the references from topology optimisation (TO) without stock constraints, with the optimised continuum in grey. For each layout and group, a stock whose wall's timber is among the closest to the median. The agent's walls are shown as designed, with the braces numbered in the order of placement, and their timber is given relative to the TO reference. All walls are drawn at one scale.*
 
 ## Installation
 
